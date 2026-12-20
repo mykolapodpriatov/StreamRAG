@@ -14,8 +14,27 @@ from __future__ import annotations
 
 import os
 
-QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
-QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "streamrag_entries")
+
+def _setting(name: str, default: str) -> str:
+    """Return ``name`` from the environment, or ``default`` when it is unset or blank."""
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    return value
+
+
+def qdrant_url() -> str:
+    """Qdrant HTTP URL. Empty environment keeps the documented default."""
+    return _setting("QDRANT_URL", "http://localhost:6333")
+
+
+def qdrant_collection() -> str:
+    """Qdrant collection name. Empty environment keeps the documented default."""
+    return _setting("QDRANT_COLLECTION", "streamrag_entries")
+
+
+QDRANT_URL = qdrant_url()
+QDRANT_COLLECTION = qdrant_collection()
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 #: The embedding model used to write AND to query the collection.
